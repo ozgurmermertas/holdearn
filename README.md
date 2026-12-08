@@ -1,5 +1,7 @@
 # HoldEarn — escrow that earns while the parcel travels
 
+**Live demo:** https://ozgurmermertas.github.io/holdearn/
+
 Marketplace escrow on Solana where the locked payment sits in a yield-bearing token
 (Ondo USDY, backed by short-term U.S. Treasuries and bank deposits) instead of idle
 USDC. The seller receives tokens worth the full order price at release; the yield

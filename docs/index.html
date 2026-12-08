@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HoldEarn</title>
-<meta name="claude:search" content="A demo website for HoldEarn, a Solana marketplace escrow where a buyer's locked payment earns yield in a Treasury-backed token until delivery is confirmed, with a seller shipping step, a confirm window and disputes. Visitors run a simulated order, watch yield accrue with a time slider, release or refund it, see the on-chain split() math evaluated step by step, and check a break-even calculator. Clean white bulletin style with deep teal accents, like a fintech product page or hackathon demo.">
+<meta name="claude:search" content="A demo website for HoldEarn, a Solana marketplace escrow where a buyer's locked payment earns yield in a Treasury-backed token until delivery is confirmed, with a seller shipping step, a confirm window and disputes. Visitors run a simulated order, watch yield accrue with a time slider, release or refund it, see the on-chain split() math evaluated step by step, and check a break-even calculator. Quiet warm-grey product style with one muted green accent, like a parcel tracking card or fintech product page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, precise fintech bulletin — numbers first, honest labels
-   IDEA: a parcel's shipping slip that doubles as a yield statement
-   PICTURE: the live order slip with a ticking yield figure and transit track
-   COLOUR and TYPE: white, ink, deep teal, rule grey; Libre Caslon display + Inter
-   LAYOUT: nav, judges' tour strip, demo slip as hero, mechanism, calculator, program, honesty list */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mut:light-dark(#5b6168,#9aa7aa);--rule:light-dark(#dfe3e6,#24323a);--panel:light-dark(#f3f6f7,#131e22);--teal:light-dark(#0b5d63,#5cc3c9);--teal-bg:light-dark(#e3f0f1,#12312f);--warn:light-dark(#9a4a12,#f0a46a);--neg:light-dark(#a3302a,#f08a80)}
+/* VOICE: quiet, product-like, numbers first, honest labels
+   IDEA: a parcel tracking card that doubles as a yield statement (structure after 21st "Delivery progress")
+   PICTURE: the live order card: status box with the ticking yield, thin progress bar, vertical steps
+   COLOUR and TYPE: warm stone neutrals, ink for actions, one muted green for yield; Inter only
+   LAYOUT: nav, tour strip, order card as hero, mechanism, calculator, program, honesty list */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf9,#121110);--card:light-dark(#ffffff,#1a1917);--ink:light-dark(#1c1917,#ecebe8);--mut:light-dark(#78716c,#a19d97);--rule:light-dark(#e7e5e4,#2c2a27);--panel:light-dark(#f5f5f4,#1f1e1b);--teal:light-dark(#3f6b52,#9cc7aa);--teal-bg:light-dark(#eef3ef,#1d2720);--warn:light-dark(#8a6a2f,#d6b77a);--neg:light-dark(#9a453d,#e09a91)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
-h2{font-size:clamp(28px,3.6vw,40px)}p{max-width:68ch}
-a{color:var(--teal)}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3vw,34px)}p{max-width:68ch}
+a{color:var(--ink);text-underline-offset:3px}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;padding:0 18px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
-button.pri{background:var(--teal);color:var(--bg);border-color:var(--teal);font-weight:600}
-button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button{font:inherit;font-size:15px;font-weight:500;cursor:pointer;min-height:44px;border-radius:10px;padding:0 18px;border:1px solid var(--rule);background:var(--card);color:var(--ink);transition:background .15s,border-color .15s}button:hover:not(:disabled){border-color:var(--mut)}
+button.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}button.pri:hover:not(:disabled){background:light-dark(#292524,#d6d3d1)}
+button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 input,select{font:inherit;font-size:16px}code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
-.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--teal-bg);color:var(--teal);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--rule);color:var(--ink);font-weight:500;white-space:nowrap;flex:none}
 .tag.warn{background:transparent;border:1px solid var(--warn);color:var(--warn)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -35,31 +35,31 @@ input,select{font:inherit;font-size:16px}code{font-family:"JetBrains Mono",ui-mo
 <body>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
-nav b{font-family:"Libre Caslon Text",serif;font-size:21px;font-weight:700;margin-right:auto}
+nav b{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-right:auto}
 nav .links{display:flex;gap:24px}
-nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover{color:var(--teal)}
-.wbtn{min-height:40px;padding:0 14px;font-size:14px;font-weight:600;border-color:var(--teal);color:var(--teal)}
-.wbtn.on{background:var(--teal-bg)}
+nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover{color:var(--ink)}
+.wbtn{min-height:38px;padding:0 14px;font-size:14px}
+.wbtn.on{background:var(--panel)}
 .wnote{flex-basis:100%;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;font-size:14px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--rule)}
 .wnote button{min-height:32px;padding:0 10px;flex:none}
 @media(max-width:760px){nav .wrap{gap:6px 12px;padding-block:10px}nav .links{order:3;flex-basis:100%;gap:18px;scroll-snap-type:x proximity;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:2px}nav .links::-webkit-scrollbar{display:none}.wnote{order:4}}
 </style>
-<nav id="nav0"><div class="wrap"><b>Hold<span style="color:var(--teal)">Earn</span></b>
+<nav id="nav0"><div class="wrap"><b>HoldEarn</b>
   <div class="links"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#math">Break-even</a><a href="#program">Program</a><a href="#status">What's real</a></div>
   <button class="wbtn" id="bWallet" type="button">Connect wallet</button>
   <div class="wnote" id="wnote" role="status" hidden><span id="wtext"></span><button id="wclose" type="button" aria-label="Close wallet note">Close</button></div>
 </div></nav>
 
 <style>
-.tour{background:var(--teal-bg);border-bottom:1px solid var(--rule)}
+.tour{background:var(--panel);border-bottom:1px solid var(--rule)}
 .tour .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:10px max(5vw,16px)}
-.tour .tl{font-size:14px;color:var(--teal);font-weight:600}
+.tour .tl{font-size:14px;color:var(--ink);font-weight:600}
 .tour ol{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;margin:0;padding:0;font-size:14px;flex:1 1 440px}
 .tour li{display:flex;align-items:center;gap:8px}
-.tour li span{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid var(--teal);color:var(--teal);font-size:12px;font-weight:600;transition:background .2s}
-.tour li.on span,.tour li.done span{background:var(--teal);color:var(--bg)}
+.tour li span{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--mut);font-size:12px;font-weight:600;transition:background .2s}
+.tour li.on span,.tour li.done span{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .tour li.on{font-weight:600}
 .tour button{min-height:40px}
 @media(max-width:600px){.tour ol{flex-direction:column;gap:6px}.tour button{width:100%}}
@@ -76,50 +76,53 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
-.eyebrow{font-size:15px;color:var(--teal);font-weight:600;margin:0 0 12px}
-.hero h1{font-size:clamp(34px,4.6vw,52px)}
-.lede{font-size:17px;margin:18px 0 22px}
+.eyebrow{font-size:14px;color:var(--mut);font-weight:500;margin:0 0 14px}
+.hero h1{font-size:clamp(34px,4.4vw,50px);letter-spacing:-.03em;line-height:1.05}
+.lede{font-size:17px;color:light-dark(#44403c,#c9c6c1);margin:18px 0 26px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
-.facts div{padding:12px 12px 0 0}.facts b{display:block;font-family:"Libre Caslon Text",serif;font-size:clamp(20px,2.1vw,26px);font-weight:400;color:var(--teal);white-space:nowrap}.facts span{font-size:13px;color:var(--mut)}
-.slip{border:1px solid var(--rule);border-radius:14px;background:var(--panel);overflow:hidden}
-.slip-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 20px;border-bottom:1px dashed var(--rule);font-size:14px}
-.big{padding:20px 20px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:end}
-.earn{font-family:"Libre Caslon Text",serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
-.kv{font-size:14px;text-align:right;white-space:nowrap}.kv b{font-variant-numeric:tabular-nums}
-.track{position:relative;margin:18px 20px 6px;height:58px}
-.track .line{position:absolute;left:0;right:0;top:13px;height:2px;background:var(--rule)}
-.track .fill{position:absolute;left:0;top:13px;height:2px;background:var(--teal);width:0;transition:width .3s}
-.stops{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.stop{text-align:center;font-size:12px;color:var(--mut)}.stop i{display:block;width:14px;height:14px;margin:7px auto 6px;border-radius:50%;background:var(--bg);border:2px solid var(--rule)}
-.stop.on{color:var(--ink)}.stop.on i{background:var(--teal);border-color:var(--teal)}
-.ctl{padding:14px 20px;border-top:1px dashed var(--rule);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.facts div{padding:12px 12px 0 0}.facts b{display:block;font-size:clamp(18px,1.8vw,22px);font-weight:600;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;margin-bottom:2px}.facts span{font-size:13px;color:var(--mut)}
+.slip{border:1px solid var(--rule);border-radius:16px;background:var(--card);overflow:hidden;box-shadow:0 1px 2px rgba(28,25,23,.04)}
+.slip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:24px 24px 0}.slip-head small{display:block;font-size:13px;color:var(--mut)}.slip-head h2{font-size:22px;margin:4px 0 2px}.slip-head p{margin:0;font-size:14px;color:var(--mut)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mut);flex:none}.dot.live{background:var(--teal);animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.big{margin:20px 24px 0;padding:18px 20px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:end}
+.earn{font-size:clamp(38px,5.4vw,54px);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap;line-height:1.7}.kv b{color:var(--ink);font-weight:500}.kv b{font-variant-numeric:tabular-nums}
+.track{margin:20px 24px 4px}
+.prog{height:6px;border-radius:99px;background:var(--panel);overflow:hidden}.prog span{display:block;height:100%;width:0;border-radius:99px;background:var(--ink);transition:width .3s}
+.stops{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px}
+.stop{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:10px;font-size:14px;color:var(--mut)}
+.stop i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--rule);background:var(--panel);font-style:normal;font-size:11px;color:var(--card)}
+.stop b{display:block;font-weight:500}.stop small{display:block;font-size:12px;color:var(--mut)}
+.stop.done{color:var(--ink)}.stop.done i{background:var(--ink);border-color:var(--ink)}.stop.done i::after{content:"✓"}
+.stop.cur{color:var(--ink);background:var(--panel)}.stop.cur i{border:2px solid var(--ink);background:var(--card)}.stop.cur i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.ctl{padding:14px 24px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctl label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:10px;flex:1 1 260px}
-.ctl input[type=range]{flex:1;accent-color:var(--teal);min-height:44px}
-.quote{margin:0 20px 16px;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--rule);font-size:14px}
+.ctl input[type=range]{flex:1;accent-color:var(--ink);min-height:44px}
+.quote{margin:12px 24px 18px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--rule);font-size:14px;line-height:1.75}
 .quote div{display:flex;justify-content:space-between;gap:12px}.quote b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.settle{margin:0 20px 18px}.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
-.row .bar{height:12px;border-radius:3px;background:var(--rule);overflow:hidden}.row .bar span{display:block;height:100%;background:var(--teal)}
+.settle{margin:0 24px 18px}.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.row .bar{height:8px;border-radius:99px;background:var(--panel);overflow:hidden}.row .bar span{display:block;height:100%;border-radius:99px;background:var(--teal)}
 .row b{text-align:right;font-variant-numeric:tabular-nums}
 .txs{font-size:12px;color:var(--mut);margin-top:8px}.txs div{display:flex;gap:8px;justify-content:space-between}
-.sample{font-size:12px;color:var(--mut);padding:0 20px 14px}
+.sample{font-size:12px;color:var(--mut);padding:12px 24px 16px;border-top:1px solid var(--rule)}
 /* receipt + step-by-step split() */
-.rc{margin:0 20px 18px;padding:14px 16px;border:1px solid var(--teal);border-radius:10px;background:var(--bg)}
+.rc{margin:0 24px 18px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
 .rc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:14px}
-.rc-head b{font-family:"Libre Caslon Text",serif;font-size:20px;font-weight:400}
-.rc summary{cursor:pointer;font-size:14px;color:var(--teal);font-weight:600;padding:10px 0 4px}
+.rc-head b{font-size:16px;font-weight:600}
+.rc summary{cursor:pointer;font-size:14px;color:var(--ink);font-weight:500;padding:10px 0 4px}
 .calcsteps{list-style:none;margin:4px 0 0;padding:0}
-.calcsteps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:7px 0;border-top:1px dashed var(--rule)}
+.calcsteps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:7px 0;border-top:1px solid var(--rule)}
 .calcsteps code{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace}
-.calcsteps b{font:400 13px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--teal);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calcsteps b{font:400 13px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .calcsteps span{grid-column:1/-1;font-size:13px;color:var(--mut)}
 .checks{list-style:none;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--teal-bg);color:var(--teal);font:13px/1.6 "JetBrains Mono",ui-monospace,monospace}
 .rc p{font-size:12px;margin:8px 0 0}
 .rc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .rc textarea{width:100%;margin-top:8px;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);padding:8px;resize:vertical}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.facts b{font-size:24px}}
-@media(max-width:520px){.big{grid-template-columns:1fr}.kv{text-align:left}.row{grid-template-columns:7em minmax(0,1fr) 5.5em}.stop{font-size:11px}
+@media(max-width:520px){.big{grid-template-columns:1fr}.kv{text-align:left}.row{grid-template-columns:7em minmax(0,1fr) 5.5em}
   .ctl button{flex:1 1 calc(50% - 5px);padding:0 10px}.ctl button.pri{flex-basis:100%}
-  .facts b{font-size:20px}.slip-head,.big,.ctl{padding-inline:14px}.quote,.settle,.rc{margin-inline:14px}.track{margin-inline:14px}.sample{padding-inline:14px}
+  .facts b{font-size:18px}.slip-head,.ctl{padding-inline:16px}.big,.quote,.settle,.rc,.track{margin-inline:16px}.sample{padding-inline:16px}
   .calcsteps li{grid-template-columns:1fr}.calcsteps b{text-align:left}.rc-act button{flex:1 1 auto}}
 </style>
 <section class="band" id="demo"><div class="wrap hero">
@@ -135,13 +138,13 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover
   </div>
 
   <div class="slip" id="slip">
-    <div class="slip-head"><span><b>Order #HE‑1042</b> · Custom road bike, made to order</span><span id="ostatus" class="tag">In cart</span></div>
+    <div class="slip-head"><div><small>Order HE‑1042</small><h2>Custom road bike</h2><p>Made to order · $2,000 · ship by day 21</p></div><span class="tag"><span class="dot" id="odot"></span><span id="ostatus">In cart</span></span></div>
     <div class="big">
-      <div><div class="mut" style="font-size:14px">Earned while waiting</div><div class="earn" id="earn">$0.0000</div></div>
-      <div class="kv"><div>Order price <b id="kPrice">$2,000.00</b></div><div>Locked as <b id="kUsdy">— USDY</b></div><div>Vault value <b id="kVal">—</b></div><div>Day <b id="kDay">0.0</b> · ship by day 21</div></div>
+      <div><div class="mut" style="font-size:13px;margin-bottom:4px">Earned while waiting</div><div class="earn" id="earn">$0.0000</div></div>
+      <div class="kv"><div>Order price <b id="kPrice">$2,000.00</b></div><div>Locked as <b id="kUsdy">— USDY</b></div><div>Vault value <b id="kVal">—</b></div><div>Day <b id="kDay">0.0</b></div></div>
     </div>
-    <div class="track"><div class="line"></div><div class="fill" id="fill"></div>
-      <div class="stops" id="stops"></div></div>
+    <div class="track"><div class="prog" role="presentation"><span id="fill"></span></div>
+      <ol class="stops" id="stops"></ol></div>
     <div class="quote" id="quote"></div>
     <div class="settle" id="settle" hidden></div>
     <div class="rc" id="receipt" hidden></div>
@@ -154,7 +157,7 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover
       <button id="bReset">Reset</button>
     </div>
     <div class="ctl"><label>Days in escrow <input type="range" id="days" min="0" max="60" step="0.1" value="0" disabled><span class="mono" id="dLab">0</span></label></div>
-    <div class="sample"><span class="tag warn" style="font-size:11px;padding:1px 8px">Simulated</span> Sample order, simulated signatures, Pyth price path and shipping events. Settlement uses the program's exact integer math. Time runs at one day per second.</div>
+    <div class="sample"><b style="color:var(--ink);font-weight:500">Simulated.</b> Sample order, simulated signatures, Pyth price path and shipping events. Settlement uses the program's exact integer math. Time runs at one day per second.</div>
     <p class="vh" id="live" aria-live="polite"></p>
   </div>
 </div></section>
@@ -182,7 +185,7 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover
 .calc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,56px)}
 .inp{display:grid;gap:14px;margin-top:20px}.inp label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .inp input{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
-.be{font-family:"Libre Caslon Text",serif;font-size:clamp(40px,6vw,60px);color:var(--teal);line-height:1}
+.be{font-size:clamp(38px,5vw,52px);font-weight:600;letter-spacing:-.03em;color:var(--ink);line-height:1}
 .brow{display:grid;grid-template-columns:5em minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px}
 .brow .bar{position:relative;height:14px}.brow .bar span{position:absolute;top:0;height:100%;border-radius:2px}
 .brow .bar::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--mut)}
@@ -236,16 +239,16 @@ seller  = deposited - fee - buyer             // = needed + seller's share
 
 <style>
 .real{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:22px}
-.real h3{font-size:20px;margin-bottom:8px}.real ul{margin:0;padding-left:18px}.real li{margin:6px 0}
+.real h3{font-size:17px;margin-bottom:8px}.real ul{margin:0;padding-left:18px}.real li{margin:6px 0}
 @media(max-width:760px){.real{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
 </style>
 <section class="band" id="status"><div class="wrap">
   <h2>What is real, what is simulated</h2>
   <div class="real">
-    <div><h3 style="color:var(--teal)">Real</h3><ul><li>Anchor program source: order and vault PDAs, Pyth price and confidence checks, ship / dispute / release / refund. Written for Anchor 0.31.1; not yet compiled or deployed.</li><li>Settlement math, unit-tested (including 200,000 random cases). The demo receipt runs the same integer steps in the browser.</li><li>USDY, Pyth and Jupiter all live on Solana mainnet.</li></ul></div>
+    <div><h3>Real</h3><ul><li>Anchor program source: order and vault PDAs, Pyth price and confidence checks, ship / dispute / release / refund. Written for Anchor 0.31.1; not yet compiled or deployed.</li><li>Settlement math, unit-tested (including 200,000 random cases). The demo receipt runs the same integer steps in the browser.</li><li>USDY, Pyth and Jupiter all live on Solana mainnet.</li></ul></div>
     <div><h3>Simulated on this page</h3><ul><li>Transaction signatures in the demo.</li><li>USDY price path: grows at the APY you set, from a sample $1.16 (about today's NAV).</li><li>Shipping events.</li><li>Wallet: “Connect wallet” really connects Phantom, but only reads your address. Nothing is signed or sent.</li></ul></div>
-    <div><h3 style="color:var(--warn)">Next</h3><ul><li>Devnet deploy with a mock 6‑decimal mint and Pyth devnet feed.</li><li>Signing real devnet transactions from the connected wallet; Jupiter quote in the pay step.</li><li>Pooled vault so one swap serves many orders; eligibility checks for USDY; arbiter set instead of one admin key.</li></ul></div>
+    <div><h3>Next</h3><ul><li>Devnet deploy with a mock 6‑decimal mint and Pyth devnet feed.</li><li>Signing real devnet transactions from the connected wallet; Jupiter quote in the pay step.</li><li>Pooled vault so one swap serves many orders; eligibility checks for USDY; arbiter set instead of one admin key.</li></ul></div>
   </div>
 </div></section>
 <footer class="band"><div class="wrap">HoldEarn · Solana Perps &amp; Prediction Markets hackathon prototype · Built from our Monad Blitz project <i>Pazar</i>; the Solana program and this site were written during the hackathon. · Yield figures are illustrative and variable, not guaranteed. USDY is not available to U.S. persons or restricted jurisdictions. Not financial advice.</div></footer>
@@ -273,7 +276,7 @@ const sig=()=>Array.from({length:10},()=>B58[Math.random()*58|0]).join('')+'…'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canLink=/^https?:$/.test(location.protocol);
 const STOPS=[[0,'Paid'],[SHIP,'Shipped'],[14,'In transit'],[16,'Delivered'],[WEND,'Window ends']];
-$('stops').innerHTML=STOPS.map(s=>`<div class="stop" data-d="${s[0]}"><i></i>${s[1]}</div>`).join('');
+$('stops').innerHTML=STOPS.map(s=>`<li class="stop" data-d="${s[0]}"><i aria-hidden="true"></i><div><b>${s[1]}</b><small>Day ${s[0]}</small></div></li>`).join('');
 let st='cart', day=0, playing=false, last=0, loop=0, txs=[], dep=0n, apy=3.77, swapPct=0.05, disputed=false, pubkey='', outcome=null;
 const say=m=>{$('live').textContent=m};
 const pxAt=d=>BigInt(Math.round(Number(PX0)*Math.pow(1+apy/100,d/365)));
@@ -292,10 +295,10 @@ function render(){
   $('kUsdy').textContent=dep?(Number(dep)/1e6).toFixed(4)+' USDY':'— USDY';
   $('kVal').textContent=dep?fmt(toUsd(dep,s.px),4):'—';
   $('kDay').textContent=day.toFixed(1);
-  $('earn').textContent=fmt(st==='cart'?0:toUsd(s.earned,s.px),2);
+  $('earn').textContent=fmt(st==='cart'?0:toUsd(s.earned,s.px),2);$('earn').style.color=st!=='cart'&&s.earned>0n?'var(--teal)':'';
   $('days').value=day;$('dLab').textContent=day.toFixed(1);
   $('fill').style.width=Math.min(100,day/WEND*100)+'%';
-  document.querySelectorAll('.stop').forEach(e=>e.classList.toggle('on',st!=='cart'&&day>=+e.dataset.d));
+  {const els=[...document.querySelectorAll('.stop')],reached=els.filter(e=>st!=='cart'&&day>=+e.dataset.d),cur=st==='locked'?reached[reached.length-1]:null;els.forEach(e=>{e.classList.toggle('done',reached.includes(e)&&e!==cur);e.classList.toggle('cur',e===cur)});$('odot').classList.toggle('live',st==='locked')}
   $('bPay').disabled=st!=='cart';
   for(const id of ['bPlay','bRel','bRef','days'])$(id).disabled=st!=='locked';
   $('bDisp').disabled=!(st==='locked'&&shipped&&!windowOver&&!disputed);

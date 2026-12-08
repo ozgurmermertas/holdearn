@@ -7,8 +7,7 @@
 Marketplace escrow on Solana where the locked payment sits in a yield-bearing token
 (Ondo USDY, backed by short-term U.S. Treasuries and bank deposits) instead of idle
 USDC. The seller receives tokens worth the full order price at release; the yield
-earned during escrow is split between seller, buyer and protocol. Ported and
-redesigned from our Monad Blitz project *Pazar*.
+earned during escrow is split between seller, buyer and protocol.
 
 ## Layout
 
@@ -19,7 +18,7 @@ redesigned from our Monad Blitz project *Pazar*.
 ## Added during this hackathon
 
 Everything in this repository: the Solana program, the settlement math and tests,
-and the demo site. From *Pazar* (Monad Blitz) we kept the marketplace idea and name.
+and the demo site.
 
 ## Order lifecycle
 

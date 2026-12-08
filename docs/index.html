@@ -89,7 +89,12 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover
 .big{margin:20px 24px 0;padding:18px 20px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:end}
 .earn{font-size:clamp(38px,5.4vw,54px);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kv{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap;line-height:1.7}.kv b{color:var(--ink);font-weight:500}.kv b{font-variant-numeric:tabular-nums}
-.track{margin:20px 24px 4px}
+.track{margin:22px 24px 4px}
+.road{position:relative;padding-top:30px}
+.truck{position:absolute;top:0;left:0;width:34px;height:26px;transform:translateX(-78%);color:var(--acc);transition:left .3s}
+.truck svg{display:block;width:100%;height:100%;overflow:visible}
+.truck .sp{opacity:0;transition:opacity .2s}.truck.moving .sp{opacity:1}
+.truck.moving .body{animation:bump .5s ease-in-out infinite}@keyframes bump{50%{transform:translateY(-1px)}}
 .prog{height:6px;border-radius:99px;background:var(--panel);overflow:hidden}.prog span{display:block;height:100%;width:0;border-radius:99px;background:var(--acc);transition:width .3s}
 .stops{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px}
 .stop{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:10px;font-size:14px;color:var(--mut)}
@@ -145,7 +150,7 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover
       <div><div class="mut" style="font-size:13px;margin-bottom:4px">Earned while waiting</div><div class="earn" id="earn">$0.0000</div></div>
       <div class="kv"><div>Order price <b id="kPrice">$2,000.00</b></div><div>Locked as <b id="kUsdy">— USDY</b></div><div>Vault value <b id="kVal">—</b></div><div>Day <b id="kDay">0.0</b></div></div>
     </div>
-    <div class="track"><div class="prog" role="presentation"><span id="fill"></span></div>
+    <div class="track"><div class="road"><span class="truck" id="truck" aria-hidden="true"><svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><g class="sp"><path d="M-10 12h9M-14 20h11M-10 28h8"/></g><g class="body"><rect x="4" y="6" width="34" height="26" rx="3"/><path d="M38 14h10l8 9v9H38z"/><path d="M42 17h5l4 5h-9z"/><path d="M4 32h52"/><circle cx="16" cy="35" r="5" fill="var(--card)"/><circle cx="46" cy="35" r="5" fill="var(--card)"/></g></svg></span><div class="prog" role="presentation"><span id="fill"></span></div></div>
       <ol class="stops" id="stops"></ol></div>
     <div class="quote" id="quote"></div>
     <div class="settle" id="settle" hidden></div>
@@ -308,7 +313,7 @@ function render(){
   $('kDay').textContent=day.toFixed(1);
   $('earn').textContent=fmt(st==='cart'?0:toUsd(s.earned,s.px),2);$('earn').style.color=st!=='cart'&&s.earned>0n?'var(--teal)':'';
   $('days').value=day;$('dLab').textContent=day.toFixed(1);
-  $('fill').style.width=Math.min(100,day/WEND*100)+'%';
+  {const w=Math.min(100,day/WEND*100)+'%';$('fill').style.width=w;$('truck').style.left=w;$('truck').classList.toggle('moving',playing&&st==='locked'&&day<WEND)}
   {const els=[...document.querySelectorAll('.stop')],reached=els.filter(e=>st!=='cart'&&day>=+e.dataset.d),cur=st==='locked'?reached[reached.length-1]:null;els.forEach(e=>{e.classList.toggle('done',reached.includes(e)&&e!==cur);e.classList.toggle('cur',e===cur)});$('odot').classList.toggle('live',st==='locked')}
   $('bPay').disabled=st!=='cart';
   for(const id of ['bPlay','bRel','bRef','days'])$(id).disabled=st!=='locked';

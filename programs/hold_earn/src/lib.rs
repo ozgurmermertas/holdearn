@@ -1,4 +1,4 @@
-//! Pazar Float — yield-bearing marketplace escrow on Solana.
+//! HoldEarn — yield-bearing marketplace escrow on Solana.
 //!
 //! While an order waits for delivery, the buyer's payment sits in the order
 //! vault as a tokenized-Treasury asset (e.g. Ondo USDY) instead of idle USDC.
@@ -25,7 +25,7 @@ pub const MAX_PRICE_AGE: u64 = 120;
 pub const DECIMALS: u8 = 6;
 
 #[program]
-pub mod pazar_float {
+pub mod hold_earn {
     use super::*;
 
     /// One-time setup by the platform.
@@ -37,9 +37,9 @@ pub mod pazar_float {
     ) -> Result<()> {
         require!(
             (fee_bps as u32) + (buyer_share_bps as u32) <= 10_000,
-            FloatError::BadBps
+            HoldEarnError::BadBps
         );
-        require!(ctx.accounts.yield_mint.decimals == DECIMALS, FloatError::BadDecimals);
+        require!(ctx.accounts.yield_mint.decimals == DECIMALS, HoldEarnError::BadDecimals);
 
         let c = &mut ctx.accounts.config;
         c.admin = ctx.accounts.admin.key();
@@ -60,13 +60,13 @@ pub mod pazar_float {
         yield_amount: u64,
         deadline: i64,
     ) -> Result<()> {
-        require!(price_usdc > 0 && yield_amount > 0, FloatError::ZeroAmount);
+        require!(price_usdc > 0 && yield_amount > 0, HoldEarnError::ZeroAmount);
         let now = Clock::get()?.unix_timestamp;
-        require!(deadline > now, FloatError::BadDeadline);
+        require!(deadline > now, HoldEarnError::BadDeadline);
 
         let px = read_price(&ctx.accounts.price_update, &ctx.accounts.config)?;
         let value = yield_to_usd(yield_amount, px)?;
-        require!(value >= price_usdc as u128, FloatError::Underfunded);
+        require!(value >= price_usdc as u128, HoldEarnError::Underfunded);
 
         token_interface::transfer_checked(
             CpiContext::new(
@@ -141,7 +141,7 @@ pub mod pazar_float {
         let caller = ctx.accounts.caller.key();
         let now = Clock::get()?.unix_timestamp;
         let allowed = caller == o.seller || (caller == o.buyer && now >= o.deadline);
-        require!(allowed, FloatError::RefundNotAllowed);
+        require!(allowed, HoldEarnError::RefundNotAllowed);
 
         let seeds: &[&[u8]] = &[
             b"order",
@@ -178,25 +178,25 @@ pub struct Split {
 }
 
 fn pow10(e: u32) -> Result<u128> {
-    10u128.checked_pow(e).ok_or(error!(FloatError::MathOverflow))
+    10u128.checked_pow(e).ok_or(error!(HoldEarnError::MathOverflow))
 }
 
 /// USD value (USDC base units) of `amount` yield-token base units.
 /// Both tokens use 6 decimals, so only the price exponent matters.
 pub fn yield_to_usd(amount: u64, px: Px) -> Result<u128> {
-    require!(px.price > 0 && px.expo <= 0, FloatError::BadPrice);
+    require!(px.price > 0 && px.expo <= 0, HoldEarnError::BadPrice);
     let v = (amount as u128)
         .checked_mul(px.price as u128)
-        .ok_or(error!(FloatError::MathOverflow))?;
+        .ok_or(error!(HoldEarnError::MathOverflow))?;
     Ok(v / pow10((-px.expo) as u32)?)
 }
 
 /// Yield tokens needed to cover `usd` (USDC base units), rounded up.
 pub fn usd_to_yield_ceil(usd: u64, px: Px) -> Result<u128> {
-    require!(px.price > 0 && px.expo <= 0, FloatError::BadPrice);
+    require!(px.price > 0 && px.expo <= 0, HoldEarnError::BadPrice);
     let num = (usd as u128)
         .checked_mul(pow10((-px.expo) as u32)?)
-        .ok_or(error!(FloatError::MathOverflow))?;
+        .ok_or(error!(HoldEarnError::MathOverflow))?;
     let p = px.price as u128;
     Ok((num + p - 1) / p)
 }
@@ -219,7 +219,7 @@ pub fn split(deposited: u64, price_usdc: u64, px: Px, fee_bps: u16, buyer_bps: u
 fn read_price(pu: &Account<PriceUpdateV2>, c: &Config) -> Result<Px> {
     let p = pu
         .get_price_no_older_than(&Clock::get()?, MAX_PRICE_AGE, &c.price_feed_id)
-        .map_err(|_| error!(FloatError::StalePrice))?;
+        .map_err(|_| error!(HoldEarnError::StalePrice))?;
     Ok(Px { price: p.price, expo: p.exponent })
 }
 
@@ -352,9 +352,9 @@ pub struct Release<'info> {
     pub vault: InterfaceAccount<'info, TokenAccount>,
     #[account(mut, token::mint = yield_mint, token::authority = buyer)]
     pub buyer_ata: InterfaceAccount<'info, TokenAccount>,
-    #[account(mut, token::mint = yield_mint, constraint = seller_ata.owner == order.seller @ FloatError::WrongOwner)]
+    #[account(mut, token::mint = yield_mint, constraint = seller_ata.owner == order.seller @ HoldEarnError::WrongOwner)]
     pub seller_ata: InterfaceAccount<'info, TokenAccount>,
-    #[account(mut, token::mint = yield_mint, constraint = treasury_ata.owner == config.treasury @ FloatError::WrongOwner)]
+    #[account(mut, token::mint = yield_mint, constraint = treasury_ata.owner == config.treasury @ HoldEarnError::WrongOwner)]
     pub treasury_ata: InterfaceAccount<'info, TokenAccount>,
     pub yield_mint: InterfaceAccount<'info, Mint>,
     pub price_update: Account<'info, PriceUpdateV2>,
@@ -373,7 +373,7 @@ pub struct Refund<'info> {
     pub order: Account<'info, Order>,
     #[account(mut, seeds = [b"vault", order.key().as_ref()], bump = order.vault_bump)]
     pub vault: InterfaceAccount<'info, TokenAccount>,
-    #[account(mut, token::mint = yield_mint, constraint = buyer_ata.owner == order.buyer @ FloatError::WrongOwner)]
+    #[account(mut, token::mint = yield_mint, constraint = buyer_ata.owner == order.buyer @ HoldEarnError::WrongOwner)]
     pub buyer_ata: InterfaceAccount<'info, TokenAccount>,
     pub yield_mint: InterfaceAccount<'info, Mint>,
     pub token_program: Interface<'info, TokenInterface>,
@@ -389,7 +389,7 @@ pub struct OrderReleased { pub order: Pubkey, pub to_seller: u64, pub to_buyer: 
 pub struct OrderRefunded { pub order: Pubkey, pub amount: u64 }
 
 #[error_code]
-pub enum FloatError {
+pub enum HoldEarnError {
     #[msg("fee_bps + buyer_share_bps must be <= 10000")] BadBps,
     #[msg("Yield token must have 6 decimals")] BadDecimals,
     #[msg("Amount must be > 0")] ZeroAmount,

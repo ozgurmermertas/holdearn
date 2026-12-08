@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pazar Float</title>
-<meta name="claude:search" content="A demo website for Pazar Float, a Solana marketplace escrow where a buyer's locked payment earns tokenized-Treasury yield until delivery is confirmed. Visitors run a simulated order, watch yield accrue with a time slider, release or refund it, and check a break-even calculator. Clean white bulletin style with deep teal accents, like a fintech product page or hackathon demo.">
+<title>HoldEarn</title>
+<meta name="claude:search" content="A demo website for HoldEarn, a Solana marketplace escrow where a buyer's locked payment earns tokenized-Treasury yield until delivery is confirmed. Visitors run a simulated order, watch yield accrue with a time slider, release or refund it, and check a break-even calculator. Clean white bulletin style with deep teal accents, like a fintech product page or hackathon demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12
 nav b{font-family:"Libre Caslon Text",serif;font-size:21px;font-weight:700;margin-right:auto}
 nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var(--teal)}
 </style>
-<nav><div class="wrap"><b>Pazar <span style="color:var(--teal)">Float</span></b><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#math">Break-even</a><a href="#program">Program</a><a href="#status">What's real</a></div></nav>
+<nav><div class="wrap"><b>Hold<span style="color:var(--teal)">Earn</span></b><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#math">Break-even</a><a href="#program">Program</a><a href="#status">What's real</a></div></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
@@ -72,7 +72,7 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
 <section class="band" id="demo"><div class="wrap hero">
   <div>
     <h1>Your payment earns while the parcel travels.</h1>
-    <p class="lede">Pazar Float is marketplace escrow on Solana. The buyer's locked payment is held in tokenized U.S. Treasuries (Ondo USDY) instead of idle USDC. The seller is paid in full on delivery, and the interest earned in between is shared.</p>
+    <p class="lede">HoldEarn is marketplace escrow on Solana. The buyer's locked payment is held in tokenized U.S. Treasuries (Ondo USDY) instead of idle USDC. The seller is paid in full on delivery, and the interest earned in between is shared.</p>
     <div class="facts">
       <div><b>~4.65%</b><span>USDY APY used here (published mid‑2026 rate)</span></div>
       <div><b>3</b><span>program calls: fund, release, refund</span></div>
@@ -188,7 +188,7 @@ footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
     <div><h3 style="color:var(--warn)">Next</h3><ul><li>Devnet deploy with a mock 6‑decimal mint and Pyth devnet feed.</li><li>Wallet connect (Phantom) and Jupiter quote in the pay step.</li><li>Pooled vault; dispute window for sellers.</li></ul></div>
   </div>
 </div></section>
-<footer class="band"><div class="wrap">Pazar Float · Solana hackathon build · USDY is not offered to U.S. persons; this demo is not financial advice.</div></footer>
+<footer class="band"><div class="wrap">HoldEarn · Solana hackathon build · USDY is not offered to U.S. persons; this demo is not financial advice.</div></footer>
 
 <script>
 {

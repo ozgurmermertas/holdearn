@@ -1,4 +1,4 @@
-# Pazar Float — escrow that earns while the parcel travels
+# HoldEarn — escrow that earns while the parcel travels
 
 Marketplace escrow on Solana where the locked payment sits in a tokenized-Treasury
 asset (Ondo USDY) instead of idle USDC. When the buyer confirms delivery, the seller
@@ -7,7 +7,7 @@ seller and the protocol. Ported and redesigned from our Monad Blitz project *Paz
 
 ## Layout
 
-- `programs/pazar_float` — Anchor program
+- `programs/hold_earn` — Anchor program
 - `docs/index.html` — demo site (served by GitHub Pages from `/docs`)
 
 ## Flow (one transaction per user action)
@@ -41,7 +41,7 @@ If USDY's price falls during escrow (`needed >= deposited`), the seller takes th
 whole vault and there is no yield to split. The deposit check in `create_and_fund`
 requires the locked USDY to be worth at least the order price at entry.
 
-Pure math is unit-tested (`cargo test -p pazar_float`). Example from the tests: a
+Pure math is unit-tested (`cargo test -p hold_earn`). Example from the tests: a
 $250 order, USDY moving $1.1230 → $1.1273 (≈30 days at 4.65% APY), split 10% fee /
 40% buyer / 50% seller: seller receives $250.48, buyer $0.38, protocol $0.10.
 

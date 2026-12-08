@@ -3,8 +3,7 @@
 Marketplace escrow on Solana where the locked payment sits in a tokenized-Treasury
 asset (Ondo USDY) instead of idle USDC. When the buyer confirms delivery, the seller
 gets the full order price and the yield earned during escrow is split between buyer,
-seller and the protocol. Ported and redesigned from our Monad Blitz project *Pazar*;
-idea inspired by Stellar's "yield up to the second you pay" builds (tesouro.pix).
+seller and the protocol. Ported and redesigned from our Monad Blitz project *Pazar*.
 
 ## Layout
 

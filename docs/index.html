@@ -4,28 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HoldEarn</title>
-<meta name="claude:search" content="A demo website for HoldEarn, a Solana marketplace escrow where a buyer's locked payment earns tokenized-Treasury yield until delivery is confirmed. Visitors run a simulated order, watch yield accrue with a time slider, release or refund it, and check a break-even calculator. Clean white bulletin style with deep teal accents, like a fintech product page or hackathon demo.">
+<meta name="claude:search" content="A demo website for HoldEarn, a Solana marketplace escrow where a buyer's locked payment earns yield in a Treasury-backed token until delivery is confirmed, with a seller shipping step, a confirm window and disputes. Visitors run a simulated order, watch yield accrue with a time slider, release or refund it, see the on-chain split() math evaluated step by step, and check a break-even calculator. Clean white bulletin style with deep teal accents, like a fintech product page or hackathon demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, precise fintech bulletin — numbers first, honest labels
-   IDEA: a parcel's shipping slip that doubles as an interest statement
+   IDEA: a parcel's shipping slip that doubles as a yield statement
    PICTURE: the live order slip with a ticking yield figure and transit track
    COLOUR and TYPE: white, ink, deep teal, rule grey; Libre Caslon display + Inter
-   LAYOUT: nav, demo slip as hero, mechanism, calculator, program, honesty list */
+   LAYOUT: nav, judges' tour strip, demo slip as hero, mechanism, calculator, program, honesty list */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mut:light-dark(#5b6168,#9aa7aa);--rule:light-dark(#dfe3e6,#24323a);--panel:light-dark(#f3f6f7,#131e22);--teal:light-dark(#0b5d63,#5cc3c9);--teal-bg:light-dark(#e3f0f1,#12312f);--warn:light-dark(#9a4a12,#f0a46a);--neg:light-dark(#a3302a,#f08a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
 h2{font-size:clamp(28px,3.6vw,40px)}p{max-width:68ch}
+a{color:var(--teal)}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;padding:0 18px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
 button.pri{background:var(--teal);color:var(--bg);border-color:var(--teal);font-weight:600}
-button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-input,select{font:inherit;font-size:16px}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+input,select{font:inherit;font-size:16px}code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--teal-bg);color:var(--teal);font-weight:600}
+.tag.warn{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -34,19 +38,51 @@ input,select{font:inherit;font-size:16px}pre,.scroll{overflow-x:auto}code{overfl
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
 nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
 nav b{font-family:"Libre Caslon Text",serif;font-size:21px;font-weight:700;margin-right:auto}
-nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var(--teal)}
+nav .links{display:flex;gap:24px}
+nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover{color:var(--teal)}
+.wbtn{min-height:40px;padding:0 14px;font-size:14px;font-weight:600;border-color:var(--teal);color:var(--teal)}
+.wbtn.on{background:var(--teal-bg)}
+.wnote{flex-basis:100%;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;font-size:14px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--rule)}
+.wnote button{min-height:32px;padding:0 10px;flex:none}
+@media(max-width:760px){nav .wrap{gap:6px 12px;padding-block:10px}nav .links{order:3;flex-basis:100%;gap:18px;scroll-snap-type:x proximity;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:2px}nav .links::-webkit-scrollbar{display:none}.wnote{order:4}}
 </style>
-<nav><div class="wrap"><b>Hold<span style="color:var(--teal)">Earn</span></b><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#math">Break-even</a><a href="#program">Program</a><a href="#status">What's real</a></div></nav>
+<nav id="nav0"><div class="wrap"><b>Hold<span style="color:var(--teal)">Earn</span></b>
+  <div class="links"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#math">Break-even</a><a href="#program">Program</a><a href="#status">What's real</a></div>
+  <button class="wbtn" id="bWallet" type="button">Connect wallet</button>
+  <div class="wnote" id="wnote" role="status" hidden><span id="wtext"></span><button id="wclose" type="button" aria-label="Close wallet note">Close</button></div>
+</div></nav>
+
+<style>
+.tour{background:var(--teal-bg);border-bottom:1px solid var(--rule)}
+.tour .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:10px max(5vw,16px)}
+.tour .tl{font-size:14px;color:var(--teal);font-weight:600}
+.tour ol{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;margin:0;padding:0;font-size:14px;flex:1 1 440px}
+.tour li{display:flex;align-items:center;gap:8px}
+.tour li span{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid var(--teal);color:var(--teal);font-size:12px;font-weight:600;transition:background .2s}
+.tour li.on span,.tour li.done span{background:var(--teal);color:var(--bg)}
+.tour li.on{font-weight:600}
+.tour button{min-height:40px}
+@media(max-width:600px){.tour ol{flex-direction:column;gap:6px}.tour button{width:100%}}
+</style>
+<section class="tour" aria-label="30-second tour for judges"><div class="wrap">
+  <span class="tl">For judges · 30‑second tour</span>
+  <ol id="tourSteps">
+    <li data-s="1"><span>1</span><div>Pay &amp; lock $2,000 as USDY</div></li>
+    <li data-s="2"><span>2</span><div>Seller ships; confirm window runs out</div></li>
+    <li data-s="3"><span>3</span><div>Seller claims; read the <code>split()</code> math</div></li>
+  </ol>
+  <button class="pri" id="bTour" type="button">Run it for me</button>
+</div></section>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.eyebrow{font-size:15px;color:var(--teal);font-weight:600;margin:0 0 12px}
 .hero h1{font-size:clamp(34px,4.6vw,52px)}
 .lede{font-size:17px;margin:18px 0 22px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
-.facts div{padding:12px 12px 0 0}.facts b{display:block;font-family:"Libre Caslon Text",serif;font-size:26px;font-weight:400;color:var(--teal)}.facts span{font-size:13px;color:var(--mut)}
+.facts div{padding:12px 12px 0 0}.facts b{display:block;font-family:"Libre Caslon Text",serif;font-size:clamp(20px,2.1vw,26px);font-weight:400;color:var(--teal);white-space:nowrap}.facts span{font-size:13px;color:var(--mut)}
 .slip{border:1px solid var(--rule);border-radius:14px;background:var(--panel);overflow:hidden}
 .slip-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 20px;border-bottom:1px dashed var(--rule);font-size:14px}
-.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--teal-bg);color:var(--teal);font-weight:600}
 .big{padding:20px 20px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:end}
 .earn{font-family:"Libre Caslon Text",serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kv{font-size:14px;text-align:right;white-space:nowrap}.kv b{font-variant-numeric:tabular-nums}
@@ -66,40 +102,60 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
 .row b{text-align:right;font-variant-numeric:tabular-nums}
 .txs{font-size:12px;color:var(--mut);margin-top:8px}.txs div{display:flex;gap:8px;justify-content:space-between}
 .sample{font-size:12px;color:var(--mut);padding:0 20px 14px}
-@media(max-width:860px){.hero{grid-template-columns:1fr}}
-@media(max-width:520px){.big{grid-template-columns:1fr}.kv{text-align:left}.row{grid-template-columns:7em minmax(0,1fr) 5.5em}.stop{font-size:11px}}
+/* receipt + step-by-step split() */
+.rc{margin:0 20px 18px;padding:14px 16px;border:1px solid var(--teal);border-radius:10px;background:var(--bg)}
+.rc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:14px}
+.rc-head b{font-family:"Libre Caslon Text",serif;font-size:20px;font-weight:400}
+.rc summary{cursor:pointer;font-size:14px;color:var(--teal);font-weight:600;padding:10px 0 4px}
+.calcsteps{list-style:none;margin:4px 0 0;padding:0}
+.calcsteps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:7px 0;border-top:1px dashed var(--rule)}
+.calcsteps code{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace}
+.calcsteps b{font:400 13px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--teal);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calcsteps span{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.checks{list-style:none;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--teal-bg);color:var(--teal);font:13px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.rc p{font-size:12px;margin:8px 0 0}
+.rc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rc textarea{width:100%;margin-top:8px;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);padding:8px;resize:vertical}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.facts b{font-size:24px}}
+@media(max-width:520px){.big{grid-template-columns:1fr}.kv{text-align:left}.row{grid-template-columns:7em minmax(0,1fr) 5.5em}.stop{font-size:11px}
+  .ctl button{flex:1 1 calc(50% - 5px);padding:0 10px}.ctl button.pri{flex-basis:100%}
+  .facts b{font-size:20px}.slip-head,.big,.ctl{padding-inline:14px}.quote,.settle,.rc{margin-inline:14px}.track{margin-inline:14px}.sample{padding-inline:14px}
+  .calcsteps li{grid-template-columns:1fr}.calcsteps b{text-align:left}.rc-act button{flex:1 1 auto}}
 </style>
 <section class="band" id="demo"><div class="wrap hero">
   <div>
+    <p class="eyebrow">Solana marketplace escrow with built-in yield</p>
     <h1>Your payment earns while the parcel travels.</h1>
-    <p class="lede">HoldEarn is marketplace escrow on Solana. The buyer's locked payment is held in tokenized U.S. Treasuries (Ondo USDY) instead of idle USDC. The seller is paid in full on delivery, and the interest earned in between is shared.</p>
+    <p class="lede">HoldEarn is marketplace escrow on Solana. The buyer's locked payment is held in Ondo USDY, a token backed by short-term U.S. Treasuries and bank deposits, instead of idle USDC. The seller is paid the full price on delivery, and the yield earned in between comes back as a rebate to buyer and seller.</p>
     <div class="facts">
-      <div><b>~4.65%</b><span>USDY APY used here (published mid‑2026 rate)</span></div>
-      <div><b>3</b><span>program calls: fund, release, refund</span></div>
-      <div><b>100%</b><span>of the price reaches the seller</span></div>
+      <div><b>Full price</b><span>to the seller in USDY at the oracle price, checked on-chain</span></div>
+      <div><b>50·40·10</b><span>yield split: seller · buyer · protocol</span></div>
+      <div><b>~3.8%</b><span>USDY 7‑day APY (rwa.xyz, Dec 2026); variable, not guaranteed</span></div>
     </div>
-    <p class="mut" style="font-size:14px;margin-top:18px">Built from our Monad Blitz project <i>Pazar</i>, redesigned for Solana: Pyth prices, Jupiter swaps, an Anchor vault per order.</p>
   </div>
 
-  <div class="slip" aria-live="polite">
-    <div class="slip-head"><span><b>Order #PZ‑1042</b> · Handmade ceramic set</span><span id="status" class="tag">In cart</span></div>
+  <div class="slip" id="slip">
+    <div class="slip-head"><span><b>Order #HE‑1042</b> · Custom road bike, made to order</span><span id="ostatus" class="tag">In cart</span></div>
     <div class="big">
       <div><div class="mut" style="font-size:14px">Earned while waiting</div><div class="earn" id="earn">$0.0000</div></div>
-      <div class="kv"><div>Order price <b id="kPrice">$250.00</b></div><div>Locked as <b id="kUsdy">— USDY</b></div><div>Vault value <b id="kVal">—</b></div><div>Day <b id="kDay">0.0</b> of 30</div></div>
+      <div class="kv"><div>Order price <b id="kPrice">$2,000.00</b></div><div>Locked as <b id="kUsdy">— USDY</b></div><div>Vault value <b id="kVal">—</b></div><div>Day <b id="kDay">0.0</b> · ship by day 21</div></div>
     </div>
     <div class="track"><div class="line"></div><div class="fill" id="fill"></div>
       <div class="stops" id="stops"></div></div>
     <div class="quote" id="quote"></div>
     <div class="settle" id="settle" hidden></div>
+    <div class="rc" id="receipt" hidden></div>
     <div class="ctl">
-      <button class="pri" id="bPay">Pay &amp; lock $250</button>
+      <button class="pri" id="bPay">Pay &amp; lock $2,000</button>
       <button id="bPlay" disabled>Pause time</button>
       <button id="bRel" disabled>Confirm delivery</button>
+      <button id="bDisp" disabled>Open dispute</button>
       <button id="bRef" disabled>Seller cancels</button>
       <button id="bReset">Reset</button>
     </div>
     <div class="ctl"><label>Days in escrow <input type="range" id="days" min="0" max="60" step="0.1" value="0" disabled><span class="mono" id="dLab">0</span></label></div>
-    <div class="sample">Sample order and simulated transactions. Time runs at one day per second.</div>
+    <div class="sample"><span class="tag warn" style="font-size:11px;padding:1px 8px">Simulated</span> Sample order, simulated signatures, Pyth price path and shipping events. Settlement uses the program's exact integer math. Time runs at one day per second.</div>
+    <p class="vh" id="live" aria-live="polite"></p>
   </div>
 </div></section>
 
@@ -115,9 +171,9 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
     <h2>One vault per order, one transaction per step</h2>
     <ol class="steps">
       <li><b>Pay.</b> Jupiter swaps the buyer's USDC to USDY and <span class="mono">create_and_fund</span> locks it in a vault owned by the order PDA, recording the Pyth price.</li>
-      <li><b>Wait.</b> USDY's price rises daily as Treasury interest accrues. Nothing moves; the vault simply grows in dollar terms.</li>
-      <li><b>Release.</b> The buyer confirms delivery. <span class="mono">release</span> reads the current price, gives the seller enough USDY to cover the full price, and splits only the surplus.</li>
-      <li><b>Refund.</b> If the seller cancels, or the deadline passes, <span class="mono">refund</span> returns the whole vault, interest included, to the buyer.</li>
+      <li><b>Ship.</b> The seller calls <span class="mono">mark_shipped</span> before the ship-by deadline. That also counts as accepting the order. Meanwhile USDY's price rises with its underlying yield and the vault grows in dollar terms.</li>
+      <li><b>Release.</b> The buyer confirms delivery, or, if the buyer stays silent, anyone can call <span class="mono">release</span> once the 7‑day confirm window after shipping ends. It gives the seller USDY worth the full price at the current Pyth price and splits only the surplus.</li>
+      <li><b>Dispute or refund.</b> Inside the confirm window the buyer can <span class="mono">dispute</span>; the platform admin then releases or refunds. The seller can cancel any time, and if the seller never ships, the buyer reclaims after the deadline. A refund returns the whole vault, yield included.</li>
     </ol>
   </div>
 </div></section>
@@ -136,11 +192,11 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
 <section class="band" id="math"><div class="wrap calc">
   <div>
     <h2>When is it worth it?</h2>
-    <p>Two swaps cost money. Interest only beats them after enough days in escrow. We show this openly instead of hiding it.</p>
+    <p>Two swaps cost money. Yield only beats them after enough days in escrow, so a $250 parcel delivered in a week loses a few cents. We show this openly instead of hiding it.</p>
     <div class="inp">
-      <label>Order size (USD)<input id="cSize" type="number" min="1" value="250"></label>
-      <label>APY (%)<input id="cApy" type="number" step="0.01" min="0" value="4.65"></label>
-      <label>Cost per swap (%) <span style="font-size:12px">assumption, set your own</span><input id="cSwap" type="number" step="0.01" min="0" value="0.05"></label>
+      <label>Order size (USD)<input id="cSize" type="number" min="1" value="2000"></label>
+      <label>APY (%) <span style="font-size:12px">also drives the demo above</span><input id="cApy" type="number" step="0.01" min="0" max="100" value="3.77"></label>
+      <label>Cost per swap (%) <span style="font-size:12px">assumption, set your own</span><input id="cSwap" type="number" step="0.01" min="0" max="5" value="0.05"></label>
     </div>
   </div>
   <div>
@@ -148,19 +204,22 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
     <div class="be"><span id="beDays">—</span> <span style="font-size:.45em">days</span></div>
     <p class="mut" style="font-size:14px">Net result for one order after both swaps, by days in escrow:</p>
     <div id="bars"></div>
-    <p style="font-size:15px;margin-top:16px">Short orders lose a little; freelance milestones, deposits and export invoices that wait weeks come out ahead. Next step: pool all open orders in one vault so a single swap covers many orders.</p>
+    <p style="font-size:15px;margin-top:16px">Short orders lose a little; made-to-order goods, freelance milestones and export invoices that wait weeks come out ahead. Jupiter fees and USDY liquidity on Solana vary: set your own swap cost. Next step: pool all open orders in one vault so a single swap covers many orders.</p>
   </div>
 </div></section>
 
 <style>
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600;font-size:14px;color:var(--mut)}
 pre{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px;font:13px/1.6 "JetBrains Mono",monospace;margin:0}
+#program pre{background:var(--bg)}
 .codehead{display:flex;justify-content:space-between;align-items:center;margin:28px 0 8px}
+.net{font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px;max-width:none}#net{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <section class="band" id="program" style="background:var(--panel)"><div class="wrap">
   <h2>The Anchor program</h2>
   <p>Swaps stay outside the program: the client puts a Jupiter instruction in the same transaction, so each action is atomic and the program has no router to maintain.</p>
+  <p class="net"><span class="mut">Program id</span> <code class="mono" id="pid"></code> <span id="net"></span></p>
   <table class="stack" style="margin-top:20px">
     <thead><tr><th>Instruction</th><th>Who signs</th><th>What it does</th></tr></thead>
     <tbody id="ixs"></tbody>
@@ -172,6 +231,7 @@ fee     = earned * fee_bps / 10_000
 buyer   = earned * buyer_share_bps / 10_000
 seller  = deposited - fee - buyer             // = needed + seller's share
 // price fell during escrow? seller takes the whole vault, nothing to split</pre>
+  <p class="mut" style="font-size:14px;margin-top:10px">Want to see every line evaluated with real numbers? <a href="#demo" id="aRun">Run an order to release</a> and the receipt shows each step in base units.</p>
 </div></section>
 
 <style>
@@ -183,46 +243,74 @@ footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
 <section class="band" id="status"><div class="wrap">
   <h2>What is real, what is simulated</h2>
   <div class="real">
-    <div><h3 style="color:var(--teal)">Real</h3><ul><li>Anchor program source: config, order and vault PDAs, Pyth price check, settlement and refund.</li><li>Settlement math, unit-tested.</li><li>USDY, Pyth and Jupiter all live on Solana mainnet.</li></ul></div>
-    <div><h3>Simulated on this page</h3><ul><li>Transaction signatures in the demo.</li><li>USDY price path: grows at the APY you set, from a sample $1.1230.</li><li>Shipping events.</li></ul></div>
-    <div><h3 style="color:var(--warn)">Next</h3><ul><li>Devnet deploy with a mock 6‑decimal mint and Pyth devnet feed.</li><li>Wallet connect (Phantom) and Jupiter quote in the pay step.</li><li>Pooled vault; dispute window for sellers.</li></ul></div>
+    <div><h3 style="color:var(--teal)">Real</h3><ul><li>Anchor program source: order and vault PDAs, Pyth price and confidence checks, ship / dispute / release / refund. Written for Anchor 0.31.1; not yet compiled or deployed.</li><li>Settlement math, unit-tested (including 200,000 random cases). The demo receipt runs the same integer steps in the browser.</li><li>USDY, Pyth and Jupiter all live on Solana mainnet.</li></ul></div>
+    <div><h3>Simulated on this page</h3><ul><li>Transaction signatures in the demo.</li><li>USDY price path: grows at the APY you set, from a sample $1.16 (about today's NAV).</li><li>Shipping events.</li><li>Wallet: “Connect wallet” really connects Phantom, but only reads your address. Nothing is signed or sent.</li></ul></div>
+    <div><h3 style="color:var(--warn)">Next</h3><ul><li>Devnet deploy with a mock 6‑decimal mint and Pyth devnet feed.</li><li>Signing real devnet transactions from the connected wallet; Jupiter quote in the pay step.</li><li>Pooled vault so one swap serves many orders; eligibility checks for USDY; arbiter set instead of one admin key.</li></ul></div>
   </div>
 </div></section>
-<footer class="band"><div class="wrap">HoldEarn · Solana hackathon build · USDY is not offered to U.S. persons; this demo is not financial advice.</div></footer>
+<footer class="band"><div class="wrap">HoldEarn · Solana Perps &amp; Prediction Markets hackathon prototype · Built from our Monad Blitz project <i>Pazar</i>; the Solana program and this site were written during the hackathon. · Yield figures are illustrative and variable, not guaranteed. USDY is not available to U.S. persons or restricted jurisdictions. Not financial advice.</div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const P0=1.1230, PRICE=250, DEADLINE=30, FEE=0.10, BUYER=0.40;
+// ---- config: switch the "Program id" line to a live devnet check after deploying ----
+const PROGRAM_ID='Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS'; // declare_id! placeholder in lib.rs
+const DEVNET_PROGRAM_ID='';  // set to the id printed by `anchor deploy --provider.cluster devnet`
+// ---- demo constants ----
+const P0=1.16, PRICE=2000, SHIP=12, WEND=19, DEADLINE=21; // shipped day 12, 7-day confirm window, ship-by day 21
+// mirrored from programs/hold_earn/src/lib.rs (6-decimal tokens, Pyth expo -8, 10% fee, 40% buyer)
+const E8=100000000n, M6=1000000n, PRICE_U=2000000000n, PX0=116000000n, FEE_BPS=1000n, BUYER_BPS=4000n, BPS=10000n;
+const ceilDiv=(a,b)=>(a+b-1n)/b;
+const DEP=ceilDiv(PRICE_U*E8,PX0);               // usd_to_yield_ceil(price_usdc, px0)
 const fmt=(v,d=2)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const us=b=>b.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'_');   // Rust-style 1_000_000
+const tok=b=>(Number(b)/1e6).toFixed(6);
+const pxStr=px=>'$'+(Number(px)/1e8).toFixed(8);
+const toUsd=(u,px)=>Number(u*px/M6)/1e8;           // yield_to_usd, shown in dollars
+const short=k=>k.slice(0,4)+'…'+k.slice(-4);
 const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const sig=()=>Array.from({length:10},()=>B58[Math.random()*58|0]).join('')+'…';
-const STOPS=[[0,'Paid'],[1,'Shipped'],[3,'In transit'],[5,'Out for delivery'],[6,'Delivered']];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canLink=/^https?:$/.test(location.protocol);
+const STOPS=[[0,'Paid'],[SHIP,'Shipped'],[14,'In transit'],[16,'Delivered'],[WEND,'Window ends']];
 $('stops').innerHTML=STOPS.map(s=>`<div class="stop" data-d="${s[0]}"><i></i>${s[1]}</div>`).join('');
-let st='cart', day=0, playing=false, last=0, txs=[], usdy=0, apy=4.65;
-const price=d=>P0*Math.pow(1+apy/100,d/365);
+let st='cart', day=0, playing=false, last=0, loop=0, txs=[], dep=0n, apy=3.77, swapPct=0.05, disputed=false, pubkey='', outcome=null;
+const say=m=>{$('live').textContent=m};
+const pxAt=d=>BigInt(Math.round(Number(PX0)*Math.pow(1+apy/100,d/365)));
+
+// Same branches and integer steps as split() in lib.rs
 function split(d){
-  const p=price(d), need=PRICE/p, earned=Math.max(0,usdy-need)*p;
-  return {p,need,earned,fee:earned*FEE,buyer:earned*BUYER,seller:PRICE+earned*(1-FEE-BUYER)};
+  const px=pxAt(d), D=dep||DEP, need=ceilDiv(PRICE_U*E8,px);
+  if(need>=D)return {px,D,need,earned:0n,fee:0n,buyer:0n,seller:D,noYield:true};
+  const earned=D-need, fee=earned*FEE_BPS/BPS, buyer=earned*BUYER_BPS/BPS;
+  return {px,D,need,earned,fee,buyer,seller:D-fee-buyer,noYield:false};
 }
+
 function render(){
-  const s=split(day);
-  $('status').textContent={cart:'In cart',locked:'In escrow',released:'Released',refunded:'Refunded'}[st];
-  $('kUsdy').textContent=usdy?usdy.toFixed(4)+' USDY':'— USDY';
-  $('kVal').textContent=usdy?fmt(usdy*s.p,4):'—';
+  const s=split(day), shipped=day>=SHIP, windowOver=day>=WEND;
+  $('ostatus').textContent={cart:'In cart',locked:'In escrow',released:'Released',refunded:'Refunded'}[st];
+  $('kUsdy').textContent=dep?(Number(dep)/1e6).toFixed(4)+' USDY':'— USDY';
+  $('kVal').textContent=dep?fmt(toUsd(dep,s.px),4):'—';
   $('kDay').textContent=day.toFixed(1);
-  $('earn').textContent=fmt(st==='cart'?0:s.earned,4);
+  $('earn').textContent=fmt(st==='cart'?0:toUsd(s.earned,s.px),2);
   $('days').value=day;$('dLab').textContent=day.toFixed(1);
-  $('fill').style.width=Math.min(100,day/6*100)+'%';
+  $('fill').style.width=Math.min(100,day/WEND*100)+'%';
   document.querySelectorAll('.stop').forEach(e=>e.classList.toggle('on',st!=='cart'&&day>=+e.dataset.d));
   $('bPay').disabled=st!=='cart';
   for(const id of ['bPlay','bRel','bRef','days'])$(id).disabled=st!=='locked';
-  $('bPlay').textContent=playing?'Pause time':'Run time';
+  $('bDisp').disabled=!(st==='locked'&&shipped&&!windowOver&&!disputed);
+  $('bPlay').textContent=playing?'Pause time':'Play';
+  $('bRel').textContent=disputed?'Admin releases':(windowOver?'Seller claims payment':'Confirm delivery');
+  $('bRef').textContent=disputed?'Admin refunds':'Seller cancels';
+  $('bRel').classList.toggle('pri',st==='locked'&&shipped);
+  const who=pubkey?`<span class="mono">${short(pubkey)}</span> · Phantom`:'demo buyer, no wallet needed';
   if(st==='cart'){
-    $('quote').innerHTML=`<div><span>You pay</span><b>250.00 USDC</b></div><div><span>Jupiter swap → USDY at ${fmt(P0,4)}</span><b>${(PRICE/P0).toFixed(4)} USDY</b></div><div class="mut"><span>Locked in vault PDA until you confirm delivery</span><span>deadline ${DEADLINE} days</span></div>`;
+    $('quote').innerHTML=`<div><span>You pay</span><b>2,000.00 USDC</b></div><div class="mut"><span>Jupiter swap cost (est. ${swapPct}%)</span><span>≈ ${fmt(PRICE*swapPct/100)}</span></div><div><span>Jupiter swap → USDY at ${fmt(P0,4)}</span><b>${tok(DEP)} USDY</b></div><div><span>Buyer</span><span>${who}</span></div><div class="mut"><span>Locked in vault PDA until delivery is confirmed</span><span>ship by day ${DEADLINE}</span></div>`;
   }else if(st==='locked'){
-    $('quote').innerHTML=`<div><span>If you confirm now, seller gets</span><b>${fmt(s.seller,4)}</b></div><div><span>You get back</span><b>${fmt(s.buyer,4)}</b></div><div class="mut"><span>Protocol fee (10% of interest)</span><span>${fmt(s.fee,4)}</span></div>`;
+    $('quote').innerHTML=`<div><span>If released now, seller gets</span><b>${fmt(toUsd(s.seller,s.px),4)}</b></div><div><span>Your yield rebate (40%)</span><b>${fmt(toUsd(s.buyer,s.px),4)}</b></div><div class="mut"><span>Protocol (10% of yield, nothing on principal)</span><span>${fmt(toUsd(s.fee,s.px),4)}</span></div>`
+      +`<div style="color:var(--${disputed?'warn':'teal'})"><span>${disputed?'Disputed: the platform admin decides release or refund':windowOver?'Confirm window over, no dispute: the seller can claim now':shipped?`Shipped on day ${SHIP}: confirm, or dispute before day ${WEND}`:`Waiting for the seller to mark shipped (by day ${DEADLINE})`}</span><span></span></div>`;
   }else $('quote').innerHTML='';
+  $('quote').hidden=!$('quote').innerHTML;
   $('settle').hidden=!txs.length;
 }
 function showSettle(rows){
@@ -230,25 +318,148 @@ function showSettle(rows){
   $('settle').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><div class="bar"><span style="width:${max?r[1]/max*100:0}%"></span></div><b>${fmt(r[1],4)}</b></div>`).join('')
    +`<div class="txs">${txs.map(t=>`<div><span>${t[0]}</span><span class="mono">${t[1]} · simulated</span></div>`).join('')}</div>`;
 }
-function tick(t){
-  if(!playing)return;
+
+// ---- receipt with the release()/refund() math evaluated step by step ----
+const receiptLink=()=>location.href.split('#')[0]+`#receipt=${outcome.kind}&d=${outcome.d.toFixed(1)}&apy=${outcome.apy}`;
+function receiptText(){
+  const o=outcome,s=o.s,u=v=>fmt(toUsd(v,s.px),4);
+  const L=['HoldEarn receipt (simulated demo, no real transaction)',
+    `Order #HE-1042 · Custom road bike · ${fmt(PRICE)}`,
+    `${o.kind==='release'?'Released':'Refunded'} after ${o.d.toFixed(1)} days in escrow · USDY APY ${o.apy}%`,
+    `USDY price ${pxStr(PX0)} -> ${pxStr(s.px)}`,
+    `Locked:   ${tok(s.D)} USDY`];
+  if(o.kind==='release')L.push(`Seller:   ${tok(s.seller)} USDY = ${u(s.seller)}`,`Buyer:    ${tok(s.buyer)} USDY = ${u(s.buyer)}`,`Protocol: ${tok(s.fee)} USDY = ${u(s.fee)}`);
+  else L.push(`Back to buyer: ${tok(s.D)} USDY = ${u(s.D)}`);
+  if(canLink)L.push('Replay: '+receiptLink());
+  return L.join('\n');
+}
+function showReceipt(replayed){
+  const o=outcome,s=o.s,u=v=>fmt(toUsd(v,s.px),4);
+  let lines,checks;
+  if(o.kind==='release'){
+    lines=[['caller',o.by,o.by==='admin'?'disputed order: the admin settles':o.by==='anyone'?`confirm window ended on day ${WEND} with no dispute`:'the buyer confirmed delivery'],
+      ['px  // Pyth USDY/USD price − conf, at most 120 s old',`${us(s.px)} × 10⁻⁸`,`${pxStr(s.px)} on day ${o.d.toFixed(1)} (simulated feed)`],
+      ['deposited  // order.yield_deposited',us(s.D),`USDY base units locked by create_and_fund at ${pxStr(PX0)}`],
+      ['needed = ceil(price_usdc × 10⁸ / px)',us(s.need),`USDY worth exactly ${fmt(PRICE)} at today's price`]];
+    if(s.noYield){
+      lines.push(['needed >= deposited',String(s.need>=s.D),'no surplus to split: the seller takes the whole vault'],['seller = deposited',us(s.seller),'→ seller '+u(s.seller)]);
+    }else lines.push(
+      ['earned = deposited − needed',us(s.earned),'the yield, worth '+u(s.earned)],
+      ['fee = earned × 1_000 / 10_000',us(s.fee),'→ treasury '+u(s.fee)+' (10%)'],
+      ['buyer = earned × 4_000 / 10_000',us(s.buyer),'→ buyer '+u(s.buyer)+' (40%)'],
+      ['seller = deposited − fee − buyer',us(s.seller),'→ seller '+u(s.seller)+': full price + 50% of yield']);
+    const sellerUsd=s.seller*s.px/E8;
+    checks=[`seller + buyer + fee == deposited   ${s.seller+s.buyer+s.fee===s.D?'✓':'✗'}`,
+      `yield_to_usd(seller) = ${us(sellerUsd)} ≥ ${us(PRICE_U)}   ${sellerUsd>=PRICE_U?'✓':'✗'}`];
+  }else{
+    lines=[['caller',o.by,o.by==='admin'?'the order is disputed, so the platform admin settles':'the seller may cancel at any time'],
+      ['amount = vault.amount',us(s.D),`all of it goes back to the buyer: ${u(s.D)} at ${pxStr(s.px)}`]];
+    checks=['no split on refund: the buyer keeps the yield too'];
+  }
+  const r=$('receipt');
+  r.innerHTML=`<div class="rc-head"><b>Receipt</b><span class="mut">${replayed?'Replayed from a shared link · ':''}${o.kind==='release'?'released':'refunded'} on day ${o.d.toFixed(1)} · APY ${o.apy}% · simulated</span></div>`
+    +`<details open><summary>What <code>${o.kind==='release'?'release() → split()':'refund()'}</code> computed, in base units</summary>`
+    +`<ol class="calcsteps">${lines.map(l=>`<li><code>${l[0]}</code><b>${l[1]}</b><span>${l[2]}</span></li>`).join('')}</ol>`
+    +`<ul class="checks">${checks.map(c=>`<li>${c}</li>`).join('')}</ul>`
+    +`<p class="mut">Same integer steps as <code>split()</code> in <code>programs/hold_earn/src/lib.rs</code>, whose unit tests assert both checks. Rounding dust from the two divisions stays with the seller.</p></details>`
+    +`<div class="rc-act"><button type="button" id="bRcCopy">Copy receipt</button>${canLink?'<button type="button" id="bRcLink">Share link</button>':''}</div>`
+    +`<textarea id="rcText" rows="9" readonly hidden aria-label="Receipt text"></textarea><p class="mut" id="rcMsg" role="status"></p>`;
+  r.hidden=false;
+  $('bRcCopy').onclick=e=>copy(receiptText(),e.currentTarget);
+  if(canLink)$('bRcLink').onclick=async e=>{
+    const url=receiptLink();
+    if(navigator.share){try{await navigator.share({title:'HoldEarn receipt',text:'Simulated HoldEarn escrow settlement',url});return}catch(err){if(err&&err.name==='AbortError')return}}
+    copy(url,e.currentTarget);
+  };
+}
+async function copy(text,btn){
+  const ta=$('rcText');
+  try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent='Copied';setTimeout(()=>{btn.textContent=t},1500);ta.hidden=true;$('rcMsg').textContent=''}
+  catch(e){ta.hidden=false;ta.value=text;ta.focus();ta.select();$('rcMsg').textContent='Clipboard is blocked here. The text is selected: press Ctrl+C or Cmd+C.'}
+}
+
+// ---- state transitions ----
+function tick(t,me){
+  if(!playing||me!==loop)return;
   if(last)day=Math.min(60,day+(t-last)/1000);
   last=t;if(day>=60)playing=false;render();
-  if(playing)requestAnimationFrame(tick);
+  if(playing)requestAnimationFrame(t2=>tick(t2,me));
 }
-$('bPay').onclick=()=>{usdy=PRICE/P0;st='locked';day=0;txs=[['Swap + create_and_fund',sig()]];showSettle([['Locked in vault',PRICE]]);playing=true;last=0;render();requestAnimationFrame(tick)};
-$('bPlay').onclick=()=>{playing=!playing;last=0;render();if(playing)requestAnimationFrame(tick)};
-$('days').oninput=e=>{day=+e.target.value;render()};
-$('bRel').onclick=()=>{const s=split(day);playing=false;st='released';txs.push(['release + swaps to USDC',sig()]);showSettle([['Seller',s.seller],['Buyer cashback',s.buyer],['Protocol',s.fee]]);render()};
-$('bRef').onclick=()=>{const s=split(day);playing=false;st='refunded';txs.push(['refund',sig()]);showSettle([['Back to buyer',usdy*s.p]]);render()};
-$('bReset').onclick=()=>{st='cart';day=0;playing=false;usdy=0;txs=[];$('settle').innerHTML='';render()};
-render();
+function play(on){playing=on;last=0;const me=++loop;render();if(on)requestAnimationFrame(t=>tick(t,me))}
+function reset(){st='cart';day=0;playing=false;loop++;dep=0n;txs=[];outcome=null;disputed=false;$('settle').innerHTML='';$('receipt').hidden=true;$('receipt').innerHTML='';render()}
+function pay(){dep=DEP;st='locked';day=0;txs=[['Swap + create_and_fund',sig()]];showSettle([['Locked in vault',PRICE]]);render();say(`Payment locked: ${tok(DEP)} USDY in the order vault.`)}
+function settle(kind,replayed){
+  playing=false;loop++;day=Math.round(day*10)/10;           // snap so a shared link replays the exact numbers
+  const s=split(day);st=kind==='release'?'released':'refunded';
+  const by=disputed?'admin':kind==='release'?(day>=WEND?'anyone':'buyer'):'seller';outcome={kind,s,d:day,apy,by};
+  if(kind==='release'){txs.push([by==='anyone'?'release by seller after window':by==='admin'?'release by admin':'release by buyer',sig()]);showSettle([['Seller, on top of the price',Math.max(0,toUsd(s.seller,s.px)-PRICE)],['Buyer rebate',toUsd(s.buyer,s.px)],['Protocol',toUsd(s.fee,s.px)]]);
+    say(`Released on day ${day.toFixed(1)}. Seller receives ${fmt(toUsd(s.seller,s.px))}, buyer gets ${fmt(toUsd(s.buyer,s.px),4)} back.`)}
+  else{txs.push([by==='admin'?'refund by admin':'refund (seller cancels)',sig()]);showSettle([['Back to buyer',toUsd(s.D,s.px)]]);say(`Refunded on day ${day.toFixed(1)}: ${fmt(toUsd(s.D,s.px),4)} back to the buyer.`)}
+  render();showReceipt(replayed);
+}
 
+// ---- 30-second tour ----
+let tourRun=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+const cancelTour=()=>{tourRun++;tourStep(0)};
+function tourStep(n){document.querySelectorAll('#tourSteps li').forEach(li=>{const k=+li.dataset.s;li.classList.toggle('on',k===n);li.classList.toggle('done',n>0&&k<n)})}
+function show(el){const r=el.getBoundingClientRect(),top=$('nav0').offsetHeight;if(r.top<top||r.top>innerHeight*.6)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+async function tour(){
+  const me=++tourRun,alive=()=>me===tourRun;
+  $('bTour').textContent='Restart tour';
+  reset();show($('slip'));tourStep(1);
+  await sleep(700);if(!alive())return;
+  pay();
+  await sleep(900);if(!alive())return;
+  tourStep(2);
+  const t0=performance.now(),dur=reduce?0:2600;
+  await new Promise(res=>{const f=t=>{if(!alive())return res();const k=dur?Math.min(1,(t-t0)/dur):1;day=(WEND+0.5)*(1-Math.pow(1-k,3));render();k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  if(!alive())return;
+  await sleep(600);if(!alive())return;
+  tourStep(3);settle('release');
+  await sleep(250);if(!alive())return;
+  show($('receipt'));tourStep(4);$('bTour').textContent='Run it again';
+}
+$('bTour').onclick=tour;
+$('aRun').onclick=e=>{e.preventDefault();tour()};
+
+// ---- controls ----
+$('bPay').onclick=()=>{cancelTour();pay();play(true)};
+$('bPlay').onclick=()=>{cancelTour();play(!playing)};
+$('days').oninput=e=>{const v=+e.target.value;cancelTour();if(playing)play(false);day=v;render()};  // dragging pauses the clock
+$('bRel').onclick=()=>{cancelTour();settle('release')};
+$('bRef').onclick=()=>{cancelTour();settle('refund')};
+$('bDisp').onclick=()=>{cancelTour();if(playing)play(false);disputed=true;txs.push(['dispute',sig()]);render();say('Dispute opened. The platform admin now decides release or refund.')};
+$('bReset').onclick=()=>{cancelTour();reset()};
+
+// ---- wallet: genuinely connects Phantom if present, reads the address only ----
+const provider=()=>(window.phantom&&window.phantom.solana)||window.solana||null;
+let listening=false;
+let noteT=0;
+function note(html,auto){clearTimeout(noteT);$('wtext').innerHTML=html;$('wnote').hidden=false;if(auto)noteT=setTimeout(()=>{$('wnote').hidden=true},6000)}
+function paintWallet(){const b=$('bWallet');b.textContent=pubkey?short(pubkey):'Connect wallet';b.classList.toggle('on',!!pubkey);b.title=pubkey?`Connected: ${pubkey}. Click to disconnect.`:'';render()}
+$('wclose').onclick=()=>{$('wnote').hidden=true};
+$('bWallet').onclick=async()=>{
+  const w=provider();
+  if(!w){note('No Solana wallet in this browser, and that is fine: the demo is fully simulated. With <a href="https://phantom.app" target="_blank" rel="noopener">Phantom</a> installed, this button connects and shows your address as the buyer. It never asks you to sign anything, because the program is not on devnet yet.');return}
+  try{
+    if(pubkey){if(w.disconnect)await w.disconnect();pubkey='';paintWallet();note('Disconnected.',true);return}
+    const r=await w.connect();
+    pubkey=String((r&&r.publicKey)||w.publicKey||'').replace(/[^1-9A-HJ-NP-Za-km-z]/g,'');
+    if(!listening&&typeof w.on==='function'){listening=true;
+      w.on('accountChanged',pk=>{pubkey=pk?String(pk).replace(/[^1-9A-HJ-NP-Za-km-z]/g,''):'';paintWallet()});
+      w.on('disconnect',()=>{pubkey='';paintWallet()})}
+    paintWallet();
+    note(pubkey?`Connected <span class="mono">${short(pubkey)}</span>. Your address now appears as the buyer on the order slip. Nothing is signed or sent: transactions on this page are simulated.`:'The wallet answered without an address. The demo works the same without it.',!!pubkey);
+  }catch(e){note(e&&e.code===4001?'You declined the connection in the wallet. The demo works the same without it.':'Could not connect to the wallet. The demo works the same without it.')}
+};
+
+// ---- break-even calculator (also sets the demo APY) ----
 function calc(){
-  const size=Math.max(0,+$('cSize').value||0), a=Math.max(0,+$('cApy').value||0)/100, c=Math.max(0,+$('cSwap').value||0)/100;
-  apy=a*100;
+  const size=Math.max(0,+$('cSize').value||0), ap=Math.min(100,Math.max(0,+$('cApy').value||0)), c=Math.min(5,Math.max(0,+$('cSwap').value||0))/100;
+  apy=ap;swapPct=+(c*100).toFixed(3);const a=ap/100;
   const daily=Math.log(1+a)/365, be=daily>0?Math.log(1/((1-c)*(1-c)))/daily:Infinity;
-  $('beDays').textContent=isFinite(be)?be.toFixed(1):'never';
+  $('beDays').textContent=isFinite(be)?be.toFixed(1):'—';
   const ds=[3,7,14,30,60,90];
   const net=ds.map(d=>size*(1-c)*(1-c)*Math.exp(daily*d)-size);
   const m=Math.max(...net.map(Math.abs))||1;
@@ -258,13 +469,35 @@ function calc(){
 }
 ['cSize','cApy','cSwap'].forEach(id=>$(id).addEventListener('input',calc));calc();
 
-const IX=[['initialize_config','Platform admin','Stores USDY mint, treasury, fee and buyer share, and the Pyth feed id.'],
- ['create_and_fund','Buyer','Creates the order PDA and vault, checks the USDY is worth at least the price at the Pyth price, locks it.'],
- ['release','Buyer','Reads a fresh price (≤120 s), pays the seller in full, splits the surplus, closes the vault.'],
- ['refund','Seller any time, buyer after deadline','Returns the whole vault, interest included, to the buyer.']];
-$('ixs').innerHTML=IX.map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+// ---- program section ----
+const IX=[['initialize_config','Program upgrade authority only','Stores the yield mint, treasury, fee and buyer share, confirm window and Pyth feed id. Nobody can front-run it after deploy.'],
+ ['create_and_fund','Buyer','Creates the order and vault, locks exactly the USDY that covers the price at the Pyth price (minus its confidence band); ship-by deadline 1 hour to 90 days.'],
+ ['mark_shipped','Seller','Marks the order shipped before the deadline; also counts as accepting it.'],
+ ['dispute','Buyer','Inside the confirm window after shipping; hands the decision to the admin.'],
+ ['release','Buyer any time · anyone after the confirm window · admin if disputed','Pays the seller the full price at a fresh price (≤120 s), splits only the surplus, pays out the whole vault and closes it.'],
+ ['refund','Seller any time · buyer if never shipped by the deadline · admin if disputed','Returns the whole vault, yield included, to the buyer. Needs no oracle.']];
+$('ixs').innerHTML=IX.map(r=>`<tr><td class="mono" data-l="Instruction">${r[0]}</td><td data-l="Who signs">${r[1]}</td><td data-l="What it does">${r[2]}</td></tr>`).join('');
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('bCopy').textContent='Copied'}catch(e){$('bCopy').textContent='Select and copy'}};
 
+async function checkDevnet(){
+  const id=DEVNET_PROGRAM_ID||PROGRAM_ID, net=$('net');
+  $('pid').textContent=short(id);$('pid').title=id;
+  if(!DEVNET_PROGRAM_ID){net.innerHTML='<span class="tag warn">Not deployed yet</span><span class="mut">placeholder id until <code>anchor keys sync</code>; the demo above is simulated</span>';return}
+  const ex=`https://explorer.solana.com/address/${id}?cluster=devnet`, link=`<a href="${ex}" target="_blank" rel="noopener">Explorer</a>`;
+  net.innerHTML='<span class="tag">Checking devnet…</span>';
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);
+  try{
+    const r=await fetch('https://api.devnet.solana.com',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
+      body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getAccountInfo',params:[id,{encoding:'base64',dataSlice:{offset:0,length:0}}]})});
+    const j=await r.json(),v=j&&j.result&&j.result.value;
+    net.innerHTML=v&&v.executable?`<span class="tag">Live on devnet</span><span class="mut">executable program account found · ${link}</span>`
+      :`<span class="tag warn">Not found on devnet</span><span class="mut">${link}</span>`;
+  }catch(e){net.innerHTML=`<span class="tag warn">Devnet not reachable from this page</span><span class="mut">check it on ${link}</span>`}
+  finally{clearTimeout(t)}
+}
+checkDevnet();
+
+// ---- diagram ----
 const svg=$('diag');
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight,n=W<520;
@@ -274,11 +507,27 @@ function draw(){
   svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--mut)" stroke-width="1.5"/></marker></defs>`
    +bx(gx,y1,w,h,'Buyer wallet',n?'':'USDC')+bx(rx,y1,w,h,'Jupiter',n?'':'USDC → USDY')
    +bx(cx,y2,w,h+6,'Order vault',n?'PDA':'PDA · USDY grows',1)+bx(gx,y2,w*.8,h,'Pyth',n?'':'price')
-   +bx(gx,y3,w*.9,h,'Seller',n?'':'full price')+bx(cx,y3,w,h,'Buyer',n?'':'interest share')+bx(rx+w*.1,y3,w*.9,h,'Treasury',n?'':'fee')
+   +bx(gx,y3,w*.9,h,'Seller',n?'':'full price')+bx(cx,y3,w,h,'Buyer',n?'':'yield share')+bx(rx+w*.1,y3,w*.9,h,'Treasury',n?'':'fee')
    +ar(gx+w,y1+h/2,rx-4,y1+h/2)+ar(rx+w/2,y1+h,cx+w*.75,y2-4)+ar(gx+w*.8,y2+h/2,cx-4,y2+h/2)
    +ar(cx+w*.2,y2+h+6,gx+w*.45,y3-4)+ar(cx+w/2,y2+h+6,cx+w/2,y3-4)+ar(cx+w*.8,y2+h+6,rx+w*.55,y3-4);
 }
-const ro=new ResizeObserver(draw);ro.observe(svg);
+new ResizeObserver(draw).observe(svg);
+
+// keep anchor jumps clear of the sticky nav, whose height changes on mobile
+const nav=$('nav0');
+new ResizeObserver(()=>{document.documentElement.style.scrollPaddingTop=(nav.offsetHeight+8)+'px'}).observe(nav);
+
+// ---- shared receipt links: #receipt=release&d=19.5&apy=3.77 ----
+function replay(){
+  const h=new URLSearchParams(location.hash.slice(1)),kind=h.get('receipt');
+  if(kind!=='release'&&kind!=='refund')return;
+  const a=parseFloat(h.get('apy'));
+  if(isFinite(a)&&a>=0&&a<=100){$('cApy').value=a;calc()}
+  cancelTour();reset();pay();day=Math.min(60,Math.max(0,parseFloat(h.get('d'))||0));settle(kind,true);
+  requestAnimationFrame(()=>show($('receipt')));
+}
+addEventListener('hashchange',replay);replay();
+render();
 }
 </script>
 </body>

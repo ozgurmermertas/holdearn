@@ -1,3 +1,5 @@
+<p><img src="docs/logo.svg" alt="HoldEarn" height="56"></p>
+
 # HoldEarn — escrow that earns while the parcel travels
 
 **Live demo:** https://ozgurmermertas.github.io/holdearn/

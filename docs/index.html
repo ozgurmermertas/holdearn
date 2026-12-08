@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HoldEarn</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232453d6%22/%3E%3Cg%20transform%3D%22translate%288%208%29%20scale%28.75%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%2216%22%20width%3D%2248%22%20height%3D%2238%22%20rx%3D%226%22/%3E%3Cpath%20d%3D%22M8%2027h48%22/%3E%3Cpath%20d%3D%22M17%2046l9-8%207%204%2013-11%22/%3E%3Cpath%20d%3D%22M40%2031h6v6%22/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:search" content="A demo website for HoldEarn, a Solana marketplace escrow where a buyer's locked payment earns yield in a Treasury-backed token until delivery is confirmed, with a seller shipping step, a confirm window and disputes. Visitors run a simulated order, watch yield accrue with a time slider, release or refund it, see the on-chain split() math evaluated step by step, and check a break-even calculator. White and blue in light mode, near-black and green in dark mode with a toggle, like a parcel tracking card or fintech product page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -37,7 +38,7 @@ input,select{font:inherit;font-size:16px}code{font-family:"JetBrains Mono",ui-mo
 <style>
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
-nav b{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-right:auto}
+nav b{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;letter-spacing:-.035em;margin-right:auto}nav b svg{width:28px;height:28px;color:var(--acc)}nav b span{color:var(--acc)}
 nav .links{display:flex;gap:24px}
 nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover{color:var(--ink)}
 .wbtn{min-height:38px;padding:0 14px;font-size:14px}
@@ -47,7 +48,7 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}nav a:hover
 .wnote button{min-height:32px;padding:0 10px;flex:none}
 @media(max-width:760px){nav .wrap{gap:6px 12px;padding-block:10px}nav .links{order:3;flex-basis:100%;gap:18px;scroll-snap-type:x proximity;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:2px}nav .links::-webkit-scrollbar{display:none}.wnote{order:4}}
 </style>
-<nav id="nav0"><div class="wrap"><b>HoldEarn</b>
+<nav id="nav0"><div class="wrap"><b><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="16" width="48" height="38" rx="6"/><path d="M8 27h48"/><path d="M17 46l9-8 7 4 13-11"/><path d="M40 31h6v6"/></svg>Hold<span>Earn</span></b>
   <div class="links"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#math">Break-even</a><a href="#program">Program</a><a href="#status">What's real</a></div>
   <button class="tbtn" id="bTheme" type="button" aria-label="Switch to dark mode" title="Light / dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <button class="wbtn" id="bWallet" type="button">Connect wallet</button>
